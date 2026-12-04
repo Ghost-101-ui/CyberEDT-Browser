@@ -3,6 +3,7 @@ package com.cyberedt.browser;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -47,14 +48,32 @@ public final class MainActivity extends AppCompatActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(9, 11, 18));
 
+        LinearLayout identity = new LinearLayout(this);
+        identity.setGravity(Gravity.CENTER_VERTICAL);
+        identity.setPadding(dp(16), dp(12), dp(16), dp(8));
+        TextView bolt = label("⚡", 22, Color.rgb(59, 130, 246));
+        TextView brandTitle = label("CyberEDT Browser", 17, Color.rgb(232,234,246));
+        brandTitle.setTypeface(null, 1);
+        identity.addView(bolt, new LinearLayout.LayoutParams(dp(35), -2));
+        identity.addView(brandTitle, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView shield = label("● SHIELDED", 10, Color.rgb(34,197,94)); shield.setTypeface(null, 1);
+        identity.addView(shield);
+        root.addView(identity);
+
+        LinearLayout tab = new LinearLayout(this);
+        tab.setPadding(dp(12), 0, dp(12), dp(8)); tab.setGravity(Gravity.CENTER_VERTICAL);
+        TextView activeTab = label("⌂  New Tab", 13, Color.rgb(232,234,246));
+        activeTab.setPadding(dp(14), dp(9), dp(14), dp(9)); activeTab.setBackground(round(Color.rgb(25,29,43), 12));
+        tab.addView(activeTab, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView add = label("＋", 22, Color.rgb(136,144,176)); add.setGravity(Gravity.CENTER); tab.addView(add, new LinearLayout.LayoutParams(dp(42), dp(38)));
+        root.addView(tab);
+
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(12), dp(10), dp(12), dp(10));
-        header.setBackgroundColor(Color.rgb(15, 18, 30));
+        header.setBackgroundColor(Color.rgb(10, 10, 15));
 
-        TextView brand = label("CYBER EDT", 14, Color.rgb(55, 232, 176));
-        brand.setTypeface(null, 1);
-        header.addView(brand, new LinearLayout.LayoutParams(dp(94), -2));
+        TextView back = label("‹", 28, Color.rgb(136,144,176)); back.setGravity(Gravity.CENTER); back.setOnClickListener(v -> { if (webView.canGoBack()) webView.goBack(); }); header.addView(back, new LinearLayout.LayoutParams(dp(35), dp(46)));
 
         addressBar = new EditText(this);
         addressBar.setSingleLine(true);
@@ -63,7 +82,7 @@ public final class MainActivity extends AppCompatActivity {
         addressBar.setHintTextColor(Color.rgb(130, 140, 162));
         addressBar.setHint("Search or enter address");
         addressBar.setImeOptions(EditorInfo.IME_ACTION_GO);
-        addressBar.setBackgroundColor(Color.rgb(29, 34, 48));
+        addressBar.setBackground(round(Color.rgb(29, 34, 48), 14));
         addressBar.setPadding(dp(14), 0, dp(14), 0);
         addressBar.setOnEditorActionListener((v, action, event) -> { navigate(addressBar.getText().toString()); return true; });
         header.addView(addressBar, new LinearLayout.LayoutParams(0, dp(46), 1));
@@ -79,8 +98,17 @@ public final class MainActivity extends AppCompatActivity {
         header.addView(ghostButton, ghostParams);
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
+        LinearLayout modes = new LinearLayout(this); modes.setPadding(dp(12), 0, dp(12), dp(10)); modes.setGravity(Gravity.CENTER);
+        modes.addView(chip("⚡ Speed", Color.rgb(59,130,246), null), new LinearLayout.LayoutParams(0, dp(36), 1));
+        modes.addView(chip("🛡 Shield", Color.rgb(34,197,94), null), new LinearLayout.LayoutParams(0, dp(36), 1));
+        modes.addView(chip("🕵 Ghost", Color.rgb(168,85,247), v -> toggleGhost()), new LinearLayout.LayoutParams(0, dp(36), 1));
+        root.addView(modes);
+
         webView = new WebView(this);
         root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout bottom = new LinearLayout(this); bottom.setGravity(Gravity.CENTER); bottom.setPadding(dp(10), dp(8), dp(10), dp(8)); bottom.setBackgroundColor(Color.rgb(15,18,30));
+        for (String item : new String[]{"⌂\nHome", "◷\nHistory", "◉\nShield", "⚙\nSettings"}) { TextView nav = label(item, 11, Color.rgb(136,144,176)); nav.setGravity(Gravity.CENTER); bottom.addView(nav, new LinearLayout.LayoutParams(0, dp(46), 1)); }
+        root.addView(bottom);
         return root;
     }
 
@@ -157,5 +185,7 @@ public final class MainActivity extends AppCompatActivity {
     private TextView label(String value, int size, int color) {
         TextView text = new TextView(this); text.setText(value); text.setTextSize(size); text.setTextColor(color); return text;
     }
+    private TextView chip(String value, int color, View.OnClickListener listener) { TextView view=label(value,11,Color.WHITE); view.setGravity(Gravity.CENTER); view.setTypeface(null,1); view.setBackground(round(color,12)); if(listener!=null)view.setOnClickListener(listener); return view; }
+    private GradientDrawable round(int color, int radius) { GradientDrawable shape=new GradientDrawable(); shape.setColor(color); shape.setCornerRadius(dp(radius)); return shape; }
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density); }
 }
