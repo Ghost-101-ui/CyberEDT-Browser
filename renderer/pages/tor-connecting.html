@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CyberEDT - Establishing Ghost Circuit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030303;
+            --accent: #a855f7;
+            --secondary: #6366f1;
+            --text: #f3f4f6;
+            --text-dim: #9ca3af;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.08) 0%, transparent 70%),
+                linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%);
+        }
+        .container {
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 2;
+        }
+        .ghost-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+            animation: pulse 2s infinite ease-in-out;
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 28px;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        p {
+            color: var(--text-dim);
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+        .progress-container {
+            background: rgba(255,255,255,0.05);
+            height: 6px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            box-shadow: 0 0 15px var(--accent);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .status-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .percentage {
+            font-weight: 700;
+            display: inline-block;
+            min-width: 45px;
+        }
+        
+        /* Cyberpuk Grid */
+        .grid {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px);
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .back-btn {
+            margin-top: 50px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-dim);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+            background: rgba(168, 85, 247, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="grid"></div>
+    <div class="container">
+        <div class="ghost-icon">🕵️</div>
+        <h1>Initializing Ghost Mode</h1>
+        <p>Your secure circuit is being established through the Tor network. This usually takes 15-30 seconds.</p>
+        
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        
+        <div class="status-text">
+            STATUS: <span id="status-label">CONNECTING</span> ... <span id="percentage" class="percentage">0%</span>
+        </div>
+
+        <button class="back-btn" onclick="goHome()">Cancel Navigation</button>
+    </div>
+
+    <script>
+        const bar = document.getElementById('progress-bar');
+        const pctLabel = document.getElementById('percentage');
+        const statusLabel = document.getElementById('status-label');
+
+        // Check if we are already finished on load
+        if (window.api && window.api.getVpnStatus) {
+            window.api.getVpnStatus().then(res => {
+                updateProgress(res.progress);
+                if (res.status === 'ready') finalize();
+            });
+        }
+
+        if (window.api && window.api.onVpnStatus) {
+            window.api.onVpnStatus((res) => {
+                updateProgress(res.progress);
+                if (res.status === 'ready') finalize();
+            });
+        }
+
+        function updateProgress(p) {
+            bar.style.width = p + '%';
+            pctLabel.textContent = p + '%';
+            if (p > 80) statusLabel.textContent = 'FINALIZING';
+            else if (p > 50) statusLabel.textContent = 'NEGOTIATING';
+            else if (p > 10) statusLabel.textContent = 'BOOTSTRAPPING';
+        }
+
+        function finalize() {
+            statusLabel.textContent = 'READY';
+            statusLabel.style.color = '#10b981';
+            // Wait a moment for UX before moving back
+            setTimeout(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const target = urlParams.get('url');
+                if (target) window.location.href = target;
+                else goHome();
+            }, 800);
+        }
+
+        function goHome() {
+            // Pseudo-navigation back to homepage
+            window.location.href = 'http://cedt.navigation.local/?url=cyberedt://newtab';
+        }
+    </script>
+</body>
+</html>

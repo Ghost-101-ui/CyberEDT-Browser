@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberEDT Search</title>
+  <link rel="stylesheet" href="../css/shell.css" /> <!-- fallback styles -->
+  <link rel="stylesheet" href="../css/search.css" />
+</head>
+<body class="mode-speed">
+  <!-- Minimal Animated BG -->
+  <div class="bg-animated" id="bg-animated"></div>
+
+  <div id="content">
+    
+    <!-- Top Search Header -->
+    <div id="search-header">
+      <div id="brand-logo">🛡 CyberEDT <span>Search</span></div>
+      <div id="search-mode-badge"></div>
+      <div id="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" autocomplete="off" spellcheck="false" />
+        <button id="search-btn">→</button>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div id="results-container">
+      <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Scanning surface web and verifying links via LinkWall+...</p>
+      </div>
+      
+      <div id="results-list"></div>
+    </div>
+
+  </div>
+
+  <script src="../js/search.js"></script>
+</body>
+</html>

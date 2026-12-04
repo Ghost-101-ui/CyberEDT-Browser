@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Site Blocked – CyberEDT</title>
+  <style>
+    :root {
+      --red: #ff4444;
+      --red-glow: rgba(255,68,68,0.25);
+      --bg: #0a0a0f;
+      --card: rgba(20,10,10,0.85);
+      --text: #f0e6e6;
+      --muted: #a08080;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(255,60,60,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,68,68,0.3);
+      border-radius: 20px;
+      padding: 48px 56px;
+      max-width: 560px;
+      width: 90%;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 60px var(--red-glow), 0 20px 60px rgba(0,0,0,0.6);
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; }}
+    .shield-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      display: block;
+      filter: drop-shadow(0 0 20px var(--red));
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .message {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .risk-bar-wrap {
+      margin: 24px 0 16px;
+    }
+    .risk-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .risk-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .risk-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #ff8800, #ff4444);
+      transition: width 0.8s ease;
+    }
+    .risk-score-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .url-display {
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-all;
+      margin: 12px 0 28px;
+      padding: 8px 12px;
+      background: rgba(255,68,68,0.07);
+      border-radius: 8px;
+      border: 1px solid rgba(255,68,68,0.15);
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    .btn-back:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+      opacity: 0.7;
+    }
+    .btn-danger:hover { opacity: 1; transform: translateY(-2px); }
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(255,68,68,0.15);
+      color: var(--red);
+      border: 1px solid rgba(255,68,68,0.3);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="card">
+    <span class="shield-icon">🛡️</span>
+    <div class="badge">Blocked by LinkWall+</div>
+    <h1>Dangerous Site Blocked</h1>
+    <p class="message" id="friendly-msg">This site has been identified as dangerous and was blocked to protect you.</p>
+    <div class="risk-bar-wrap">
+      <div class="risk-label">Threat Level</div>
+      <div class="risk-bar"><div class="risk-fill" id="risk-fill" style="width:0%"></div></div>
+      <div class="risk-score-text">Risk Score: <span id="risk-score">–</span>/100</div>
+    </div>
+    <div class="url-display" id="blocked-url">–</div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="goBack()">← Go Back to Safety</button>
+      <button class="btn btn-danger" onclick="proceedAnyway()">Proceed Anyway (Unsafe)</button>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const blockedUrl = params.get('url') || '';
+    const score = parseInt(params.get('score')) || 85;
+    const msg = params.get('msg') || 'This site has been identified as dangerous and was blocked to protect you.';
+
+    document.getElementById('friendly-msg').textContent = msg;
+    document.getElementById('blocked-url').textContent = blockedUrl || 'Unknown URL';
+    document.getElementById('risk-score').textContent = score;
+    setTimeout(() => {
+      document.getElementById('risk-fill').style.width = score + '%';
+    }, 100);
+
+    function goBack() { history.back(); }
+    function proceedAnyway() {
+      if (blockedUrl) location.href = blockedUrl + (blockedUrl.includes('?') ? '&' : '?') + '__cedt_bypass=1';
+    }
+  </script>
+</body>
+</html>

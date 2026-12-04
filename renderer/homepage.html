@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab — CyberEDT</title>
+  <link rel="stylesheet" href="css/homepage.css" />
+</head>
+<body class="mode-speed">
+
+<!-- Animated BG (no wallpaper) -->
+<div class="bg-animated" id="bg-animated"></div>
+
+<!-- Floating Particles -->
+<div class="particles-bg" id="particles-bg"></div>
+
+<!-- Wallpaper Layer -->
+<div id="wallpaper-layer">
+  <img id="wallpaper-img" alt="wallpaper" />
+  <video id="wallpaper-video" autoplay loop muted playsinline></video>
+  <iframe id="wallpaper-iframe" title="wallpaper" sandbox="allow-same-origin allow-scripts"></iframe>
+  <div id="wallpaper-overlay"></div>
+</div>
+
+<!-- Mode Badge -->
+<div id="mode-badge">⚡ Speed Mode</div>
+
+<!-- Main Content -->
+<div id="content">
+  <div id="greeting">
+    <div id="greeting-time">12:00</div>
+    <div id="greeting-msg">Good afternoon</div>
+  </div>
+
+  <!-- Search Bar -->
+  <div id="search-container">
+    <div id="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search or enter a URL…" autocomplete="off" spellcheck="false" />
+      <button id="search-btn" title="Search">→</button>
+    </div>
+  </div>
+
+  <!-- Mode Switcher -->
+  <div id="hp-mode-switcher">
+    <button class="hp-mode-btn active-speed" data-mode="speed">⚡ Speed</button>
+    <button class="hp-mode-btn"              data-mode="shield">🛡 Shield</button>
+    <button class="hp-mode-btn"              data-mode="ghost">🕵 Ghost</button>
+  </div>
+
+  <!-- Shortcuts -->
+  <div id="shortcuts-grid">
+    <!-- Populated dynamically by JS -->
+  </div>
+</div>
+
+<!-- Customize Button -->
+<div id="customize-btn" title="Customize Homepage">
+  <span class="cust-icon">⚙</span> Customize
+</div>
+
+<!-- Customize Panel -->
+<div id="customize-panel">
+  <div class="panel-header">
+    <div class="panel-title">Homepage Settings</div>
+    <div class="panel-close" id="customize-close">✕</div>
+  </div>
+  <div class="panel-content">
+    <div class="panel-section">
+      <div class="panel-subtitle">Layout</div>
+      <label class="toggle-row">
+        <span>Search Bar</span>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-search" checked />
+          <div class="toggle-slider"></div>
+        </div>
+      </label>
+      <label class="toggle-row">
+        <span>Shortcuts</span>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-shortcuts" checked />
+          <div class="toggle-slider"></div>
+        </div>
+      </label>
+    </div>
+    
+    <div class="panel-separator"></div>
+    
+    <div class="panel-section">
+      <div class="panel-subtitle">Wallpaper</div>
+      <div class="wall-btn-grid">
+        <button class="wall-btn" id="btn-wall-image" title="Set image wallpaper">🖼 Image</button>
+        <button class="wall-btn" id="btn-wall-video" title="Set video wallpaper">🎬 Video</button>
+        <button class="wall-btn" id="btn-wall-url"   title="Set URL wallpaper">🌐 URL</button>
+        <button class="wall-btn" id="btn-wall-clear" title="Clear wallpaper">✕ Clear</button>
+      </div>
+    </div>
+
+    <div class="panel-separator"></div>
+
+    <div class="panel-section">
+      <div class="panel-subtitle">Ghost Anonymity (Tor)</div>
+      <div class="panel-row">
+      <input type="text" id="proxy-input" class="panel-input" placeholder="socks5://127.0.0.1:9050" />
+      <button id="btn-apply-proxy" class="panel-btn">Update Circuit</button>
+    </div>
+    <div id="vpn-status-wrap" style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:11px; opacity:0.8;">
+      <span id="vpn-status-dot" style="width:8px; height:8px; border-radius:50%; background:#666;"></span>
+      <span id="vpn-status-text">Local VPN: Checking...</span>
+    </div>
+      <div class="toggle-row" style="margin-top:12px">
+        <span>Auto-Tor Port</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-tor-default" checked />
+          <div class="toggle-slider"></div>
+        </label>
+      </div>
+      <div style="font-size:10px; color:var(--muted); margin-top:8px; line-height:1.4">
+        Ghost tabs will route all traffic through this circuit. Requires Tor Browser or a proxy to be running.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wallpaper URL Modal -->
+<div id="wallpaper-modal">
+  <div class="modal-card">
+    <div class="modal-title">Set Wallpaper</div>
+    <input type="text" class="modal-input" id="modal-wallpaper-input" placeholder="Enter image/video URL or webpage URL…" autocomplete="off" />
+    <div class="modal-btn-row">
+      <button class="modal-btn modal-cancel" id="modal-cancel">Cancel</button>
+      <button class="modal-btn modal-apply"  id="modal-apply">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Shortcut Modal -->
+<div id="shortcut-modal">
+  <div class="modal-card">
+    <div class="modal-title">Add Shortcut</div>
+    <input type="text" class="modal-input" id="shortcut-label-input" placeholder="Name (e.g. Google)" autocomplete="off" />
+    <input type="text" class="modal-input" id="shortcut-url-input" placeholder="URL (e.g. google.com)" autocomplete="off" />
+    <div class="modal-btn-row">
+      <button class="modal-btn modal-cancel" id="shortcut-cancel">Cancel</button>
+      <button class="modal-btn modal-apply" id="shortcut-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/homepage.js"></script>
+</body>
+</html>

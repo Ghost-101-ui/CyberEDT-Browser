@@ -1,0 +1,22 @@
+# Dependencies and generated desktop releases
+node_modules/
+dist/
+
+# Runtime state (contains browsing/Tor cache data, never source)
+data/*.json
+bin/tor/data/
+
+# Android local build tools, caches, SDK paths, and APK outputs
+android/.gradle/
+android/.gradle-cache/
+android/.tools/
+android/build/
+android/app/build/
+android/gradle-*-bin.zip
+android/local.properties
+
+# Editor and operating-system files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

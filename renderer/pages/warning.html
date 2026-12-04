@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Suspicious Site – CyberEDT</title>
+  <style>
+    :root {
+      --yellow: #f59e0b;
+      --yellow-glow: rgba(245,158,11,0.2);
+      --bg: #0a0a0a;
+      --card: rgba(20,16,4,0.85);
+      --text: #f5ead6;
+      --muted: #a09060;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(245,158,11,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 20px;
+      padding: 48px 56px;
+      max-width: 540px;
+      width: 90%;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 60px var(--yellow-glow), 0 20px 60px rgba(0,0,0,0.6);
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:none; }}
+    .warn-icon { font-size: 60px; margin-bottom: 20px; display: block; }
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(245,158,11,0.12);
+      color: var(--yellow);
+      border: 1px solid rgba(245,158,11,0.3);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 26px; font-weight: 700; color: var(--yellow); margin-bottom: 12px; }
+    .message { font-size: 16px; line-height: 1.7; color: var(--text); margin-bottom: 20px; }
+    .url-display {
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-all;
+      margin: 12px 0 28px;
+      padding: 8px 12px;
+      background: rgba(245,158,11,0.06);
+      border-radius: 8px;
+      border: 1px solid rgba(245,158,11,0.12);
+    }
+    .risk-bar-wrap {
+      margin: 24px 0 16px;
+    }
+    .risk-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .risk-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .risk-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #ffcc00, var(--yellow));
+      transition: width 0.8s ease;
+    }
+    .risk-score-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-back { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn-back:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+    .btn-proceed { background: var(--yellow); color: #1a0f00; }
+    .btn-proceed:hover { filter: brightness(1.1); transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="card">
+    <span class="warn-icon">⚠️</span>
+    <div class="badge">LinkWall+ Warning</div>
+    <h1>Suspicious Site Detected</h1>
+    <p class="message" id="friendly-msg">This site has some unusual characteristics. Proceed only if you trust it.</p>
+    <div class="risk-bar-wrap">
+      <div class="risk-label">Threat Level</div>
+      <div class="risk-bar"><div class="risk-fill" id="risk-fill" style="width:0%"></div></div>
+      <div class="risk-score-text">Risk Score: <span id="risk-score">–</span>/100</div>
+    </div>
+    <div class="url-display" id="warn-url">–</div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="history.back()">← Go Back</button>
+      <button class="btn btn-proceed" onclick="proceed()">Continue Anyway</button>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const warnUrl = params.get('url') || '';
+    const score = parseInt(params.get('score')) || 45;
+    const msg = params.get('msg') || 'This site has some unusual characteristics. Proceed only if you trust it.';
+    
+    document.getElementById('friendly-msg').textContent = msg;
+    document.getElementById('warn-url').textContent = warnUrl || 'Unknown URL';
+    document.getElementById('risk-score').textContent = score;
+    setTimeout(() => {
+      document.getElementById('risk-fill').style.width = score + '%';
+    }, 100);
+    function proceed() {
+      if (warnUrl) location.href = warnUrl + (warnUrl.includes('?') ? '&' : '?') + '__cedt_bypass=1';
+    }
+  </script>
+</body>
+</html>

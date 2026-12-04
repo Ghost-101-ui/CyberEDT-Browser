@@ -1,0 +1,24 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.cyberedt.browser'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.cyberedt.browser'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    // Latest currently published Guardian Project Maven build. Pinning avoids
+    // silently changing the Tor runtime in a released APK.
+    implementation 'info.guardianproject:tor-android:0.4.9.11'
+}

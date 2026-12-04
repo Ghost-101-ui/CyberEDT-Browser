@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberEDT Browser</title>
+  <link rel="stylesheet" href="css/shell.css" />
+</head>
+<body class="mode-speed">
+
+<!-- ── Loading Bar ─────────────────────────────────────────────── -->
+<div id="loading-bar"></div>
+
+<!-- ── Title Bar ───────────────────────────────────────────────── -->
+<div id="title-bar">
+  <div class="window-controls">
+    <button class="wc-btn wc-close"  id="btn-close"  title="Close"></button>
+    <button class="wc-btn wc-min"    id="btn-min"    title="Minimize"></button>
+    <button class="wc-btn wc-max"    id="btn-max"    title="Maximize"></button>
+  </div>
+  <div class="title-bar-logo">
+    <span class="logo-icon">⚡</span>
+    <span>CyberEDT Browser</span>
+  </div>
+</div>
+
+<!-- ── Tab Strip ───────────────────────────────────────────────── -->
+<div id="tab-strip">
+  <!-- Tabs injected by JS -->
+  <button class="new-tab-btn" id="btn-new-tab" title="New Tab">＋</button>
+</div>
+
+<!-- ── Toolbar ─────────────────────────────────────────────────── -->
+<div id="toolbar">
+  <!-- Navigation -->
+  <button class="nav-btn" id="btn-back"    title="Back">&#8592;</button>
+  <button class="nav-btn" id="btn-forward" title="Forward">&#8594;</button>
+  <button class="nav-btn" id="btn-reload"  title="Reload">↻</button>
+  <button class="nav-btn" id="btn-home"    title="Home" style="font-size:14px">⌂</button>
+
+  <!-- Address bar -->
+  <div id="address-bar-wrap">
+    <span id="security-icon" title="Site security info">🔒</span>
+    <input type="text" id="address-input" placeholder="Search or enter URL…" autocomplete="off" spellcheck="false" />
+    <span id="localhost-badge">LOCAL DEV</span>
+  </div>
+
+  <!-- Mode switcher -->
+  <div id="mode-switcher">
+    <button class="mode-btn active-speed" data-mode="speed"  title="Speed Mode">⚡ Speed</button>
+    <button class="mode-btn"             data-mode="shield" title="Shield Mode">🛡 Shield</button>
+    <button class="mode-btn"             data-mode="ghost"  title="Ghost Mode">🕵 Ghost</button>
+  </div>
+
+  <!-- Action buttons -->
+  <div id="toolbar-actions">
+    <button class="action-btn" id="btn-stats"    title="Transparency Dashboard">📊<span class="badge-count" id="blocked-badge" style="display:none">0</span></button>
+    <button class="action-btn" id="btn-downloads" title="Downloads">📥<span class="badge-count" id="dl-badge" style="display:none">0</span></button>
+    <button class="action-btn" id="btn-history"  title="History">🕐</button>
+    <button class="action-btn" id="btn-settings" title="Settings">⚙</button>
+  </div>
+</div>
+
+<!-- ── Security Strip (dismissed via X) ───────────────────────── -->
+<div id="security-strip">
+  <span class="strip-dot"></span>
+  <span id="strip-text">This site appears to be safe.</span>
+  <span class="strip-close" id="strip-close">✕</span>
+</div>
+
+<!-- ── Suggestion Banner ───────────────────────────────────────── -->
+<div id="suggestion-banner">
+  <span>💡</span>
+  <span id="sgn-text">Shield mode is recommended for this site.</span>
+  <button class="sgn-btn" id="sgn-apply">Switch</button>
+  <span class="sgn-dismiss" id="sgn-dismiss">✕</span>
+</div>
+
+<!-- ── WebView Container ────────────────────────────────────────── -->
+<div id="webview-container"></div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PANELS
+════════════════════════════════════════════════════════════════ -->
+
+<!-- Stats Panel — Shield Transparency Dashboard -->
+<div class="panel-overlay" id="stats-overlay">
+  <div class="panel panel-wide">
+    <div class="panel-header">
+      <span class="panel-title">🛡 Shield Transparency Dashboard</span>
+      <span class="panel-close" id="close-stats">✕</span>
+    </div>
+
+    <!-- Protection Ring + Mode -->
+    <div class="shield-hero">
+      <div class="shield-ring-wrap">
+        <svg class="shield-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" class="ring-bg"/>
+          <circle cx="60" cy="60" r="50" class="ring-fill" id="shield-ring-fill"/>
+        </svg>
+        <div class="shield-ring-inner">
+          <div class="shield-pct" id="shield-pct">0%</div>
+          <div class="shield-label">Protected</div>
+        </div>
+      </div>
+      <div class="shield-active-list" id="shield-active-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- This Tab Stats -->
+    <div class="panel-section">
+      <div class="panel-section-label">This Tab</div>
+      <div class="stat-grid">
+        <div class="stat-card stat-card-ad">
+          <div class="stat-number" id="stat-ads">0</div>
+          <div class="stat-label">Ads Blocked</div>
+        </div>
+        <div class="stat-card stat-card-tracker">
+          <div class="stat-number" id="stat-trackers">0</div>
+          <div class="stat-label">Trackers</div>
+        </div>
+        <div class="stat-card stat-card-threats">
+          <div class="stat-number" id="stat-threats" style="color:var(--danger-color)">0</div>
+          <div class="stat-label">Threats</div>
+        </div>
+        <div class="stat-card stat-card-scripts">
+          <div class="stat-number" id="stat-scripts">0</div>
+          <div class="stat-label">Scripts</div>
+        </div>
+        <div class="stat-card stat-card-data" style="grid-column: span 2;">
+          <div class="stat-number" id="stat-data-saved">0 KB</div>
+          <div class="stat-label">Data Saved</div>
+        </div>
+      </div>
+      <div class="risk-wrap">
+        <div class="risk-header">
+          <span>Threat Level</span>
+          <span id="stat-status">–</span>
+        </div>
+        <div class="risk-bar-bg">
+          <div class="risk-bar-fill" id="stat-risk-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Totals -->
+    <div class="panel-section">
+      <div class="panel-section-label">This Session</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-number stat-total" id="total-ads">0</div>
+          <div class="stat-label">Total Ads</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-total" id="total-trackers">0</div>
+          <div class="stat-label">Total Trackers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-total" id="total-threats" style="color:var(--danger-color)">0</div>
+          <div class="stat-label">Total Threats</div>
+        </div>
+        <div class="stat-card" style="grid-column: span 3;">
+          <div class="stat-number stat-total" id="total-data">0 KB</div>
+          <div class="stat-label">Total Data Saved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Site Lock -->
+    <div class="panel-section">
+      <div class="panel-section-label">Site Lock</div>
+      <div class="lock-row">
+        <div>
+          <div class="toggle-label" id="lock-site-label">Lock this site</div>
+          <div class="toggle-sub" id="lock-site-sub">No lock set</div>
+        </div>
+        <select class="lock-mode-select" id="lock-mode-select">
+          <option value="">None</option>
+          <option value="speed">⚡ Speed</option>
+          <option value="shield">🛡 Shield</option>
+          <option value="ghost">🕵 Ghost</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <button id="ghost-wipe-btn">🕵 Ghost Wipe — Clear All Data</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Settings Panel -->
+<div class="panel-overlay" id="settings-overlay">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">⚙ Settings</span>
+      <span class="panel-close" id="close-settings">✕</span>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-label">Privacy & Mode</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Auto-Mode</div>
+          <div class="toggle-sub">Automatically switch mode per site</div>
+        </div>
+        <button class="toggle" id="toggle-automode" title="Auto Mode"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">HTTPS Enforcement</div>
+          <div class="toggle-sub">Always upgrade HTTP to HTTPS</div>
+        </div>
+        <button class="toggle on" id="toggle-https" title="HTTPS Enforcement"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">LinkWall+ Security</div>
+          <div class="toggle-sub">Heuristic threat detection</div>
+        </div>
+        <button class="toggle on" id="toggle-linkwall" title="LinkWall+"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Show Security Warnings</div>
+          <div class="toggle-sub">Display threat level after each navigation</div>
+        </div>
+        <button class="toggle on" id="toggle-secstrip" title="Security Strip"></button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-label">Performance</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Tab Sleep</div>
+          <div class="toggle-sub">Auto-sleep inactive tabs after 5 min</div>
+        </div>
+        <button class="toggle on" id="toggle-tabsleep" title="Tab Sleep"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">GPU Acceleration</div>
+          <div class="toggle-sub">Use GPU for rendering (recommended)</div>
+        </div>
+        <button class="toggle on" id="toggle-gpu"></button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-label">About</div>
+      <div style="font-size:12px; color: var(--text-muted); line-height:1.7">
+        <div><strong style="color:var(--text-primary)">CyberEDT Browser</strong> v1.0.0</div>
+        <div>Powered by Electron &amp; Chromium</div>
+        <div style="margin-top:6px; color:var(--text-dim)">Fast · Private · Secure</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- History Panel -->
+<div class="panel-overlay" id="history-overlay">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">🕐 History</span>
+      <span class="panel-close" id="close-history">✕</span>
+    </div>
+    <div id="history-list" style="max-height:420px; overflow-y:auto;"></div>
+    <button id="clear-history-btn" style="
+      width:100%; margin-top:12px; padding:10px;
+      border-radius:var(--radius-sm); border:1px solid var(--border);
+      background:transparent; color:var(--text-muted); font-size:12px;
+      cursor:pointer; transition:all 0.2s;
+    ">Clear History</button>
+  </div>
+</div>
+
+<!-- Downloads Panel -->
+<div class="panel-overlay" id="downloads-overlay">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📥 Downloads & Security</span>
+      <span class="panel-close" id="close-downloads">✕</span>
+    </div>
+    <div id="downloads-list" style="max-height:450px; overflow-y:auto; padding-right:4px;">
+      <!-- Downloads injected by JS -->
+      <div style="color:var(--text-dim); font-size:13px; text-align:center; padding:40px 20px;">
+        No downloads recently.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     GHOST WIPE OVERLAY
+════════════════════════════════════════════════════════════════ -->
+<div id="wipe-overlay">
+  <div class="wipe-particles" id="wipe-particles"></div>
+  <div class="wipe-content">
+    <div class="wipe-icon">🕵️</div>
+    <div class="wipe-text" id="wipe-text">Wiping all data…</div>
+    <div class="wipe-sub" id="wipe-sub"></div>
+  </div>
+</div>
+
+<!-- ── Mode Toast ──────────────────────────────────────────────── -->
+<div id="mode-toast"></div>
+
+<script src="js/shell.js"></script>
+</body>
+</html>
