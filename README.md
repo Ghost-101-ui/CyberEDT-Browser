@@ -9,9 +9,9 @@ Android-native companion app.
 Ready-to-install builds are published together on the
 [GitHub Releases page](https://github.com/Ghost-101-ui/CyberEDT-Browser/releases/latest):
 
-* **Windows installer** — `CyberEDT Browser-Setup-1.0.0.exe`
+* **Windows installer** — `CyberEDT.Browser-Setup-1.0.0.exe`
 * **Windows portable build** — `CyberEDT-Browser.exe`
-* **Android APK** — `CyberEDT-Browser-Android-1.0.0-debug.apk`
+* **Android APK** — `app-debug.apk`
 
 ## Desktop
 
