@@ -4,6 +4,15 @@ CyberEDT Browser is a privacy-focused Electron desktop browser with a Windows
 installer, bundled Tor routing for Ghost mode, tracker blocking, and an
 Android-native companion app.
 
+## Downloads
+
+Ready-to-install builds are published together on the
+[GitHub Releases page](https://github.com/Ghost-101-ui/CyberEDT-Browser/releases/latest):
+
+* **Windows installer** — `CyberEDT Browser-Setup-1.0.0.exe`
+* **Windows portable build** — `CyberEDT-Browser.exe`
+* **Android APK** — `CyberEDT-Browser-Android-1.0.0-debug.apk`
+
 ## Desktop
 
 ```powershell
